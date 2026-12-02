@@ -1,4 +1,4 @@
-import LeadDetail from "../../../components/LeadDetail";
+import LeadDetailClient from "../LeadDetailClient";
 
 export default async function Page({
   params,
@@ -6,5 +6,5 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <LeadDetail id={+id} />;
+  return <LeadDetailClient id={+id} />;
 }
