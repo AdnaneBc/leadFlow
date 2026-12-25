@@ -11,6 +11,7 @@ import ConsentBanner from "./components/ConsentBanner";
 import Input from "./components/ui/Input";
 import Select from "./components/ui/Select";
 import Button from "./components/ui/Button";
+import { v4 as uuidv4 } from "uuid";
 
 const SELECT_OPTIONS = ["new", "contacted", "qualified", "won", "lost"];
 
@@ -54,18 +55,18 @@ function App() {
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const fullName = formData.get("fullName")?.toString().trim();
+    const full_name = formData.get("fullName")?.toString().trim();
     const email = formData.get("email")?.toString().trim();
     const society = formData.get("society")?.toString().trim();
-    const estimatedValue = Number(formData.get("estimatedValue"));
+    const estimated_value = Number(formData.get("estimatedValue"));
     const status = formData.get("status");
 
-    if (!fullName || !email || !society || !formData.get("estimatedValue")) {
+    if (!full_name || !email || !society || !formData.get("estimatedValue")) {
       setErrorMsg("Merci de remplir tous les champs.");
       track("add_lead_failed", { error_reason: "missing_field" });
       return;
     }
-    if (!Number.isFinite(estimatedValue) || estimatedValue <= 0) {
+    if (!Number.isFinite(estimated_value) || estimated_value <= 0) {
       setErrorMsg("La valeur doit être supérieure à 0.");
       track("add_lead_failed", { error_reason: "invalid_value" });
       return;
@@ -89,11 +90,11 @@ function App() {
     }
 
     const newLead: LeadType = {
-      id: Date.now(),
-      fullName,
+      id: uuidv4(),
+      full_name,
       email,
       society,
-      estimatedValue,
+      estimated_value,
       status,
     };
 
@@ -115,7 +116,7 @@ function App() {
   }
   if (filter) currentLeads = getLeadByStatus(currentLeads, filter);
 
-  function deleteLead(id: number) {
+  function deleteLead(id: string) {
     const currentLead = leads.find((lead) => lead.id === id);
     if (currentLead) {
       track("delete_lead", {
@@ -125,7 +126,7 @@ function App() {
     }
   }
 
-  function updateLead(id: number, updatedData: LeadUpdates) {
+  function updateLead(id: string, updatedData: LeadUpdates) {
     const lead = leads.find((lead) => lead.id === id);
     if (!lead) return;
     if (updatedData.status) {

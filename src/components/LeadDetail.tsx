@@ -3,7 +3,7 @@
 import type { LeadType } from "../types/lead";
 
 type LeadDetailProps = {
-  id: number;
+  id: string;
 };
 
 export default function LeadDetail({ id }: LeadDetailProps) {
@@ -19,5 +19,5 @@ export default function LeadDetail({ id }: LeadDetailProps) {
     ? leads.find((l: LeadType) => l.id === id)
     : null;
 
-  return <div>{currentLead ? currentLead.fullName : ""}</div>;
+  return <div>{currentLead ? currentLead.full_name : ""}</div>;
 }

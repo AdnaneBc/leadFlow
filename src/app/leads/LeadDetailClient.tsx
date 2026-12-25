@@ -7,7 +7,7 @@ const LeadDetail = dynamic(() => import("../../components/LeadDetail"), {
 });
 
 type LeadDetailsProps = {
-  id: number;
+  id: string;
 };
 
 export default function LeadDetailClient({ id }: LeadDetailsProps) {

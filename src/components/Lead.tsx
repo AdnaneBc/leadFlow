@@ -6,8 +6,8 @@ import StatusBadge from "./ui/StatusBadge";
 
 type LeadProps = {
   lead: LeadType;
-  onDeleteLead: (id: number) => void;
-  onUpdateLead: (id: number, updatedData: LeadUpdates) => void;
+  onDeleteLead: (id: string) => void;
+  onUpdateLead: (id: string, updatedData: LeadUpdates) => void;
 };
 const Lead = ({ lead, onDeleteLead, onUpdateLead }: LeadProps) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -19,26 +19,26 @@ const Lead = ({ lead, onDeleteLead, onUpdateLead }: LeadProps) => {
   function submitUpdates(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const fullName = formData.get("fullName")?.toString().trim();
+    const full_name = formData.get("fullName")?.toString().trim();
     const society = formData.get("society")?.toString().trim();
-    const estimatedValue = Number(formData.get("estimatedValue"));
+    const estimated_value = Number(formData.get("estimatedValue"));
     if (
-      !fullName ||
+      !full_name ||
       !society ||
-      !Number.isFinite(estimatedValue) ||
-      estimatedValue <= 0
+      !Number.isFinite(estimated_value) ||
+      estimated_value <= 0
     )
       return;
-    onUpdateLead(lead.id, { fullName, society, estimatedValue });
+    onUpdateLead(lead.id, { full_name, society, estimated_value });
     setIsEditing(false);
   }
   return (
     <li className="Card">
-      <p className="fullName">{lead.fullName.toUpperCase()}</p>
+      <p className="fullName">{lead.full_name.toUpperCase()}</p>
       <p>{lead.email}</p>
       <p>{lead.society}</p>
       <p>
-        {lead.estimatedValue.toLocaleString("fr-FR", {
+        {lead.estimated_value.toLocaleString("fr-FR", {
           style: "currency",
           currency: "EUR",
         })}{" "}
@@ -69,8 +69,8 @@ const Lead = ({ lead, onDeleteLead, onUpdateLead }: LeadProps) => {
             type="text"
             name="fullName"
             text="Nom complet"
-            defaultValue={lead.fullName}
-            id={`fullName-${lead.id}`}
+            defaultValue={lead.full_name}
+            id={`full_name-${lead.id}`}
           />
 
           <Input
@@ -85,7 +85,7 @@ const Lead = ({ lead, onDeleteLead, onUpdateLead }: LeadProps) => {
             type="number"
             id={`estimatedValue-${lead.id}`}
             name="estimatedValue"
-            defaultValue={lead.estimatedValue}
+            defaultValue={lead.estimated_value}
             text="Valeur estimée"
             step="any"
           />
