@@ -11,35 +11,23 @@ import ConsentBanner from "./components/ConsentBanner";
 import Input from "./components/ui/Input";
 import Select from "./components/ui/Select";
 import Button from "./components/ui/Button";
-import { v4 as uuidv4 } from "uuid";
 
 const SELECT_OPTIONS = ["new", "contacted", "qualified", "won", "lost"];
 
 const FIELD_NAMES: Record<string, string> = {
-  fullName: "full_name",
+  full_name: "full_name",
   society: "company",
-  estimatedValue: "estimated_value",
+  estimated_value: "estimated_value",
 };
 
-function App() {
-  const [leads, setLeads] = useState<LeadType[]>((): LeadType[] => {
-    try {
-      const stockedLeads = localStorage.getItem("leads");
-      if (stockedLeads) return JSON.parse(stockedLeads);
-      return [];
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  });
+type LeadsProps = { initialLeads: LeadType[] };
+
+function App({ initialLeads }: LeadsProps) {
+  const [leads, setLeads] = useState<LeadType[]>(initialLeads);
   const [errorMsg, setErrorMsg] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<leadsFilterByStatus>("tous");
   let currentLeads = searchLeads(leads, query);
-
-  useEffect(() => {
-    localStorage.setItem("leads", JSON.stringify(leads));
-  }, [leads]);
 
   useEffect(() => {
     if (query.trim() === "") return;
@@ -90,7 +78,8 @@ function App() {
     }
 
     const newLead: LeadType = {
-      id: uuidv4(),
+      id: crypto.randomUUID(), // généré dans le navigateur
+      created_at: new Date().toISOString(), //
       full_name,
       email,
       society,

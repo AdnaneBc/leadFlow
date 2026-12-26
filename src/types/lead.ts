@@ -7,7 +7,7 @@ export type LeadType = {
   society: string;
   estimated_value: number;
   status: LeadStatus;
-  created_at?: string;
+  created_at: string;
 };
 
 export type LeadUpdates = Partial<Omit<LeadType, "id">>;
