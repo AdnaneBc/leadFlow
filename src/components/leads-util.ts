@@ -16,7 +16,7 @@ export function searchLeads(leads: LeadType[], query: string): LeadType[] {
   return leads.filter((lead) => {
     // Vérifier si normalizedQuery est présent dans :
     if (
-      lead.fullName.toLowerCase().includes(normalizedQuery) ||
+      lead.full_name.toLowerCase().includes(normalizedQuery) ||
       lead.email.toLowerCase().includes(normalizedQuery) ||
       lead.society.toLowerCase().includes(normalizedQuery)
     )
@@ -27,12 +27,12 @@ export function searchLeads(leads: LeadType[], query: string): LeadType[] {
 
 export function getTotalPipelineValue(leads: LeadType[]): number {
   // Utiliser reduce
-  return leads.reduce((prev, act) => prev + act.estimatedValue, 0);
+  return leads.reduce((prev, act) => prev + act.estimated_value, 0);
 }
 
 export function getLeadById(
   leads: LeadType[],
-  id: number,
+  id: string,
 ): LeadType | undefined {
   // Utiliser find
   return leads.find((lead) => lead.id === id);
@@ -40,7 +40,7 @@ export function getLeadById(
 
 export function updateLeadStatus(
   leads: LeadType[],
-  id: number,
+  id: string,
   status: LeadStatus,
 ): LeadType[] {
   // Utiliser map sans modifier le tableau original
@@ -52,7 +52,7 @@ export function updateLeadStatus(
 
 export function updateLead(
   leads: LeadType[],
-  id: number,
+  id: string,
   updates: LeadUpdates,
 ): LeadType[] {
   // Fusionner le lead existant avec updates

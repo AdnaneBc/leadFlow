@@ -15,30 +15,19 @@ import Button from "./components/ui/Button";
 const SELECT_OPTIONS = ["new", "contacted", "qualified", "won", "lost"];
 
 const FIELD_NAMES: Record<string, string> = {
-  fullName: "full_name",
+  full_name: "full_name",
   society: "company",
-  estimatedValue: "estimated_value",
+  estimated_value: "estimated_value",
 };
 
-function App() {
-  const [leads, setLeads] = useState<LeadType[]>((): LeadType[] => {
-    try {
-      const stockedLeads = localStorage.getItem("leads");
-      if (stockedLeads) return JSON.parse(stockedLeads);
-      return [];
-    } catch (e) {
-      console.error(e);
-      return [];
-    }
-  });
+type LeadsProps = { initialLeads: LeadType[] };
+
+function App({ initialLeads }: LeadsProps) {
+  const [leads, setLeads] = useState<LeadType[]>(initialLeads);
   const [errorMsg, setErrorMsg] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<leadsFilterByStatus>("tous");
   let currentLeads = searchLeads(leads, query);
-
-  useEffect(() => {
-    localStorage.setItem("leads", JSON.stringify(leads));
-  }, [leads]);
 
   useEffect(() => {
     if (query.trim() === "") return;
@@ -54,18 +43,18 @@ function App() {
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const fullName = formData.get("fullName")?.toString().trim();
+    const full_name = formData.get("fullName")?.toString().trim();
     const email = formData.get("email")?.toString().trim();
     const society = formData.get("society")?.toString().trim();
-    const estimatedValue = Number(formData.get("estimatedValue"));
+    const estimated_value = Number(formData.get("estimatedValue"));
     const status = formData.get("status");
 
-    if (!fullName || !email || !society || !formData.get("estimatedValue")) {
+    if (!full_name || !email || !society || !formData.get("estimatedValue")) {
       setErrorMsg("Merci de remplir tous les champs.");
       track("add_lead_failed", { error_reason: "missing_field" });
       return;
     }
-    if (!Number.isFinite(estimatedValue) || estimatedValue <= 0) {
+    if (!Number.isFinite(estimated_value) || estimated_value <= 0) {
       setErrorMsg("La valeur doit être supérieure à 0.");
       track("add_lead_failed", { error_reason: "invalid_value" });
       return;
@@ -89,11 +78,12 @@ function App() {
     }
 
     const newLead: LeadType = {
-      id: Date.now(),
-      fullName,
+      id: crypto.randomUUID(), // généré dans le navigateur
+      created_at: new Date().toISOString(), //
+      full_name,
       email,
       society,
-      estimatedValue,
+      estimated_value,
       status,
     };
 
@@ -115,7 +105,7 @@ function App() {
   }
   if (filter) currentLeads = getLeadByStatus(currentLeads, filter);
 
-  function deleteLead(id: number) {
+  function deleteLead(id: string) {
     const currentLead = leads.find((lead) => lead.id === id);
     if (currentLead) {
       track("delete_lead", {
@@ -125,7 +115,7 @@ function App() {
     }
   }
 
-  function updateLead(id: number, updatedData: LeadUpdates) {
+  function updateLead(id: string, updatedData: LeadUpdates) {
     const lead = leads.find((lead) => lead.id === id);
     if (!lead) return;
     if (updatedData.status) {
