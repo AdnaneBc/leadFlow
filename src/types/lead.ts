@@ -10,4 +10,6 @@ export type LeadType = {
   created_at: string;
 };
 
+export type NewLead = Omit<LeadType, "id" | "created_at">;
+
 export type LeadUpdates = Partial<Omit<LeadType, "id">>;

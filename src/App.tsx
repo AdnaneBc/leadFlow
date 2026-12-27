@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import {
   type LeadType,
   type LeadUpdates,
@@ -11,6 +11,7 @@ import ConsentBanner from "./components/ConsentBanner";
 import Input from "./components/ui/Input";
 import Select from "./components/ui/Select";
 import Button from "./components/ui/Button";
+import { addLead, deleteLead, updateLead } from "./actions/leads";
 
 const SELECT_OPTIONS = ["new", "contacted", "qualified", "won", "lost"];
 
@@ -20,11 +21,9 @@ const FIELD_NAMES: Record<string, string> = {
   estimated_value: "estimated_value",
 };
 
-type LeadsProps = { initialLeads: LeadType[] };
+type LeadsProps = { leads: LeadType[] };
 
-function App({ initialLeads }: LeadsProps) {
-  const [leads, setLeads] = useState<LeadType[]>(initialLeads);
-  const [errorMsg, setErrorMsg] = useState("");
+function App({ leads }: LeadsProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<leadsFilterByStatus>("tous");
   let currentLeads = searchLeads(leads, query);
@@ -40,62 +39,6 @@ function App({ initialLeads }: LeadsProps) {
     return () => clearTimeout(timer);
   }, [query, leads]);
 
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const full_name = formData.get("fullName")?.toString().trim();
-    const email = formData.get("email")?.toString().trim();
-    const society = formData.get("society")?.toString().trim();
-    const estimated_value = Number(formData.get("estimatedValue"));
-    const status = formData.get("status");
-
-    if (!full_name || !email || !society || !formData.get("estimatedValue")) {
-      setErrorMsg("Merci de remplir tous les champs.");
-      track("add_lead_failed", { error_reason: "missing_field" });
-      return;
-    }
-    if (!Number.isFinite(estimated_value) || estimated_value <= 0) {
-      setErrorMsg("La valeur doit être supérieure à 0.");
-      track("add_lead_failed", { error_reason: "invalid_value" });
-      return;
-    }
-    if (
-      leads.some((lead) => lead.email.toLowerCase() === email.toLowerCase())
-    ) {
-      setErrorMsg("Ce lead existe déjà (email en double).");
-      track("add_lead_failed", { error_reason: "duplicate_email" });
-      return;
-    }
-
-    if (
-      status !== "new" &&
-      status !== "contacted" &&
-      status !== "qualified" &&
-      status !== "won" &&
-      status !== "lost"
-    ) {
-      return;
-    }
-
-    const newLead: LeadType = {
-      id: crypto.randomUUID(), // généré dans le navigateur
-      created_at: new Date().toISOString(), //
-      full_name,
-      email,
-      society,
-      estimated_value,
-      status,
-    };
-
-    setLeads((leads) => [...leads, newLead]);
-    track("add_lead", {
-      lead_status: status,
-    });
-    setErrorMsg("");
-
-    e.currentTarget.reset();
-  }
-
   function changeFilterHandler(e: ChangeEvent<HTMLSelectElement>) {
     const value = e.target.value;
     track("filter_leads", {
@@ -105,17 +48,18 @@ function App({ initialLeads }: LeadsProps) {
   }
   if (filter) currentLeads = getLeadByStatus(currentLeads, filter);
 
-  function deleteLead(id: string) {
+  async function deleteLeadOnClick(id: string) {
     const currentLead = leads.find((lead) => lead.id === id);
     if (currentLead) {
       track("delete_lead", {
         lead_status: currentLead.status,
       });
-      setLeads((currentLeads) => currentLeads.filter((lead) => lead.id !== id));
+      // setLeads((currentLeads) => currentLeads.filter((lead) => lead.id !== id));
+      await deleteLead(id);
     }
   }
 
-  function updateLead(id: string, updatedData: LeadUpdates) {
+  async function updateLeadOnClick(id: string, updatedData: LeadUpdates) {
     const lead = leads.find((lead) => lead.id === id);
     if (!lead) return;
     if (updatedData.status) {
@@ -136,12 +80,13 @@ function App({ initialLeads }: LeadsProps) {
         });
       }
     }
+    await updateLead(id, updatedData);
 
-    setLeads((currentLeads) =>
-      currentLeads.map((lead) =>
-        lead.id === id ? { ...lead, ...updatedData, id: lead.id } : lead,
-      ),
-    );
+    // setLeads((currentLeads) =>
+    //   currentLeads.map((lead) =>
+    //     lead.id === id ? { ...lead, ...updatedData, id: lead.id } : lead,
+    //   ),
+    // );
   }
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
@@ -153,7 +98,7 @@ function App({ initialLeads }: LeadsProps) {
       <h1>LeadFlow</h1>
       <section id="add-lead">
         <h2>Ajouter un lead</h2>
-        <form onSubmit={handleSubmit}>
+        <form action={addLead}>
           <Input
             type="text"
             name="fullName"
@@ -192,11 +137,6 @@ function App({ initialLeads }: LeadsProps) {
           />
           <Button type="submit" text="Ajouter un lead" />
         </form>
-        {errorMsg && (
-          <div className="error-message" role="alert">
-            {errorMsg}
-          </div>
-        )}
       </section>
 
       <section id="searchSection">
@@ -233,8 +173,8 @@ function App({ initialLeads }: LeadsProps) {
               <Lead
                 lead={lead}
                 key={lead.id}
-                onDeleteLead={deleteLead}
-                onUpdateLead={updateLead}
+                onDeleteLead={deleteLeadOnClick}
+                onUpdateLead={updateLeadOnClick}
               />
             ))}
           </ul>

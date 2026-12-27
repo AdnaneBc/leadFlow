@@ -10,5 +10,5 @@ type LeadFlowClientProps = {
 };
 
 export default function LeadFlowClient({ leads }: LeadFlowClientProps) {
-  return <ComponentApp initialLeads={leads} />;
+  return <ComponentApp leads={leads} />;
 }
