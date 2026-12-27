@@ -59,39 +59,57 @@ export async function updateLead(id: string, updates: LeadUpdates) {
   // 2. objet final vide, typé LeadUpdates
   const updatedLead: LeadUpdates = {};
   // 3a. full_name présent ? → string non vide après trim ? → copie, sinon throw
-  if (updates.full_name?.trim()) updatedLead.full_name = updates.full_name;
+  if (updates.full_name !== undefined) {
+    if (typeof updates.full_name !== "string" || !updates.full_name.trim())
+      throw new Error("nom complet invalide");
+    updatedLead.full_name = updates.full_name.trim();
+  }
   // 3b. society : même règle que full_name
-  if (updates.society?.trim()) updatedLead.society = updates.society;
+  if (updates.society !== undefined) {
+    if (typeof updates.society !== "string" || !updates.society.trim())
+      throw new Error("le nom de société est invalide");
+    updatedLead.society = updates.society.trim();
+  }
   // 3c. estimated_value présent ? → nombre fini > 0 ? → copie, sinon throw
-  if (
-    updates.estimated_value &&
-    Number.isFinite(updates.estimated_value) &&
-    updates.estimated_value > 0
-  )
+
+  if (updates.estimated_value !== undefined) {
+    if (
+      !Number.isFinite(updates.estimated_value) ||
+      updates.estimated_value <= 0
+    ) {
+      throw new Error("La valeur doit être supérieure à 0.");
+    }
+
     updatedLead.estimated_value = updates.estimated_value;
+  }
   // 3d. status présent ? → une des 5 valeurs ? → copie, sinon throw
-  if (
-    updates.status &&
-    (updates.status === "new" ||
-      updates.status === "contacted" ||
-      updates.status === "qualified" ||
-      updates.status === "won" ||
-      updates.status === "lost")
-  ) {
+  if (updates.status !== undefined) {
+    if (
+      updates.status !== "new" &&
+      updates.status !== "contacted" &&
+      updates.status !== "qualified" &&
+      updates.status !== "won" &&
+      updates.status !== "lost"
+    ) {
+      throw new Error("Ce choix n'existe pas ");
+    }
     updatedLead.status = updates.status;
   }
   // 4. objet final vide ? → throw "Rien à modifier"
-  if (!updatedLead) throw new Error("Rien à modifier");
+  if (Object.keys(updatedLead).length === 0) throw new Error("Rien à modifier");
   // 5. client supabase
   const supabase = createClient(await cookies());
   // 6. update(objet final) + eq id + select()
-  const { error } = await supabase
+  const { data: leads, error } = await supabase
     .from("leads")
     .update(updatedLead)
-    .eq("id", id);
+    .eq("id", id)
+    .select();
   // 7. error ? → throw ; aucune ligne renvoyée ? → throw
   if (error)
     throw new Error(`impossible de mettre à jour le lead ${error.message}`);
+  if (leads.length === 0)
+    throw new Error("ead introuvable ou modification refusée");
   // 8. revalidatePath
   revalidatePath("/");
 }
