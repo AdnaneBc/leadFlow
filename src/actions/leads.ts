@@ -6,7 +6,15 @@ import type { NewLead } from "../types/lead";
 import { revalidatePath } from "next/cache";
 import { type LeadUpdates } from "../types/lead";
 
-export async function addLead(formData: FormData) {
+type AddLeadReturn = {
+  error?: string;
+  success?: string;
+};
+
+export async function addLead(
+  _previousState: AddLeadReturn,
+  formData: FormData,
+): Promise<AddLeadReturn> {
   const supabase = createClient(await cookies());
 
   const full_name = formData.get("fullName")?.toString().trim();
@@ -16,10 +24,10 @@ export async function addLead(formData: FormData) {
   const status = formData.get("status");
 
   if (!full_name || !email || !society || !formData.get("estimatedValue")) {
-    throw new Error("Merci de remplir tous les champs.");
+    return { error: "Merci de remplir tous les champs." };
   }
   if (!Number.isFinite(estimated_value) || estimated_value <= 0) {
-    throw new Error("La valeur doit être supérieure à 0.");
+    return { error: "La valeur doit être supérieure à 0." };
   }
   // -
 
@@ -30,7 +38,7 @@ export async function addLead(formData: FormData) {
     status !== "won" &&
     status !== "lost"
   ) {
-    throw new Error("Ce choix n'existe pas ");
+    return { error: "Ce choix n'existe pas " };
   }
 
   const newLead: NewLead = {
@@ -43,6 +51,7 @@ export async function addLead(formData: FormData) {
   const { error } = await supabase.from("leads").insert(newLead);
   if (error) throw new Error(`impossible d'ajouter le lead ${error.message}`);
   revalidatePath("/");
+  return { success: "Lead ajouté avec succès" };
 }
 
 export async function deleteLead(id: string) {

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useActionState, useEffect, useState, type ChangeEvent } from "react";
 import {
   type LeadType,
   type LeadUpdates,
@@ -93,12 +93,14 @@ function App({ leads }: LeadsProps) {
     setQuery(e.target.value);
   }
 
+  const [state, action, isPending] = useActionState(addLead, {});
+
   return (
     <main>
       <h1>LeadFlow</h1>
       <section id="add-lead">
         <h2>Ajouter un lead</h2>
-        <form action={addLead}>
+        <form action={action}>
           <Input
             type="text"
             name="fullName"
@@ -135,8 +137,13 @@ function App({ leads }: LeadsProps) {
             options={SELECT_OPTIONS}
             text="statut"
           />
-          <Button type="submit" text="Ajouter un lead" />
+          <Button
+            type="submit"
+            text={isPending ? "Ajout en cours" : "Ajouter un lead"}
+          />
         </form>
+        {state.error && <div>Erreur lors de la procédure : {state.error}</div>}
+        {state.success && <div>{state.success}</div>}
       </section>
 
       <section id="searchSection">
